@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moon Colony Bloodbath</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 1rem; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin: 1rem 0; font-size: 1.5rem; }
+    button { font-size: 1.5rem; width: 3.5rem; height: 3.5rem; }
+    .value { min-width: 4rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Moon Colony Bloodbath</h1>
+  <div id="counters"></div>
+  <button onclick="resetAll()">Reset</button>
+
+  <script>
+    const resources = ["Colonists", "Food", "Money"];
+    const state = JSON.parse(localStorage.getItem("moonColony") || "{}");
+    resources.forEach(r => state[r] ??= 0);
+
+    function save() { localStorage.setItem("moonColony", JSON.stringify(state)); }
+
+    function render() {
+      const container = document.getElementById("counters");
+      container.innerHTML = resources.map(r => `
+        <div class="row">
+          <button onclick="change('${r}', -1)">−</button>
+          <span class="value">${r}: ${state[r]}</span>
+          <button onclick="change('${r}', 1)">+</button>
+        </div>`).join("");
+    }
+
+    function change(resource, amount) {
+      state[resource] += amount;
+      save();
+      render();
+    }
+
+    function resetAll() {
+      resources.forEach(r => state[r] = 0);
+      save();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
